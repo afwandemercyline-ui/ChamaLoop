@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+venv/
+env/
+
+# Django environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# React
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Editors
+.vscode/
+.idea/
