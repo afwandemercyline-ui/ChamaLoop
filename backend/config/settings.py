@@ -27,6 +27,9 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
 
+if not SECRET_KEY:
+    raise ValueError("DJANGO_SECRET_KEY environment variable is required.")
+
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
 ALLOWED_HOSTS = [
@@ -99,7 +102,7 @@ MIDDLEWARE = [
 
 
 # --------------------------------------------------
-# URL AND TEMPLATE CONFIzzGURATION
+# URL AND TEMPLATE CONFIGURATION
 # --------------------------------------------------
 
 ROOT_URLCONF = 'config.urls'
@@ -130,7 +133,8 @@ DATABASE_URL = os.getenv('DATABASE_URL')
 
 if DATABASE_URL:
     DATABASES = {
-        'default': dj_database_url.config(
+        'default': dj_database_url.parse(
+            DATABASE_URL,
             conn_max_age=600,
             ssl_require=True
         )
@@ -208,14 +212,31 @@ EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 # CORS CONFIGURATION
 # --------------------------------------------------
 
+FRONTEND_URL = os.getenv('FRONTEND_URL')
+
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
 ]
 
-FRONTEND_URL = os.getenv('FRONTEND_URL')
-
 if FRONTEND_URL:
     CORS_ALLOWED_ORIGINS.append(FRONTEND_URL)
+
+
+# --------------------------------------------------
+# CSRF CONFIGURATION
+# --------------------------------------------------
+
+CSRF_TRUSTED_ORIGINS = [
+    'http://localhost:5173',
+]
+
+if FRONTEND_URL:
+    CSRF_TRUSTED_ORIGINS.append(FRONTEND_URL)
+
+if RENDER_EXTERNAL_HOSTNAME:
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{RENDER_EXTERNAL_HOSTNAME}'
+    )
 
 
 # --------------------------------------------------
@@ -251,3 +272,10 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
 
     SECURE_SSL_REDIRECT = True
+
+
+# --------------------------------------------------
+# DEFAULT PRIMARY KEY
+# --------------------------------------------------
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
