@@ -39,7 +39,6 @@ function ProtectedRoute({ children, adminOnly = false }) {
 function App() {
   return (
     <Routes>
-
       {/* Public pages */}
       <Route path="/" element={<Home />} />
       <Route path="/register" element={<Register />} />
@@ -82,6 +81,7 @@ function App() {
         }
       />
 
+      {/* Member loan page */}
       <Route
         path="/loans"
         element={
@@ -101,6 +101,16 @@ function App() {
         }
       />
 
+      {/* Admin loan applications */}
+      <Route
+        path="/admin/loans"
+        element={
+          <ProtectedRoute adminOnly>
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/members"
         element={
@@ -109,15 +119,15 @@ function App() {
           </ProtectedRoute>
         }
       />
-      <Route
-     path="/mary-go-round"
-     element={
-    <ProtectedRoute>
-      <MaryGoRound />
-    </ProtectedRoute>
-       }
-       />
 
+      <Route
+        path="/mary-go-round"
+        element={
+          <ProtectedRoute>
+            <MaryGoRound />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="/table-banking"
@@ -137,27 +147,26 @@ function App() {
         }
       />
 
+      <Route
+        path="/create-chama"
+        element={
+          <ProtectedRoute>
+            <CreateChama />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/add-member"
+        element={
+          <ProtectedRoute>
+            <AddMember />
+          </ProtectedRoute>
+        }
+      />
+
       {/* Redirect unknown URLs to homepage */}
       <Route path="*" element={<Navigate to="/" replace />} />
-
-       <Route
-  path="/create-chama"
-  element={
-    <ProtectedRoute>
-      <CreateChama />
-    </ProtectedRoute>
-  }
-/>
-
-          <Route
-  path="/add-member"
-  element={
-    <ProtectedRoute>
-      <AddMember />
-    </ProtectedRoute>
-  }
-/>
-
     </Routes>
   )
 }

@@ -1,4 +1,4 @@
-```jsx
+
 import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import API_BASE_URL from '../api'
@@ -137,22 +137,15 @@ function Loans() {
       const data = await response.json()
 
       if (!response.ok) {
-        const errorMessage =
+        throw new Error(
           data.detail ||
-          data.interest_rate ||
-          data.borrower ||
-          data.principal_amount ||
-          data.repayment_period_months ||
-          data.purpose ||
+          data.interest_rate?.[0] ||
+          data.borrower?.[0] ||
+          data.principal_amount?.[0] ||
+          data.repayment_period_months?.[0] ||
+          data.purpose?.[0] ||
           'Unable to submit loan application.'
-
-        const message = Array.isArray(errorMessage)
-          ? errorMessage.join(' ')
-          : typeof errorMessage === 'string'
-            ? errorMessage
-            : JSON.stringify(errorMessage)
-
-        throw new Error(message)
+        )
       }
 
       setLoans(previousLoans => [data, ...previousLoans])
@@ -445,4 +438,3 @@ function Loans() {
 }
 
 export default Loans
-```
