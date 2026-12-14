@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function Members() {
   const token = localStorage.getItem('chamaToken')
@@ -12,11 +13,10 @@ function Members() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  // Fetch the user's chamas
   useEffect(() => {
     const fetchChamas = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/chamas/', {
+        const response = await fetch(`${API_BASE_URL}/api/chamas/`, {
           headers: {
             Authorization: `Token ${token}`
           }
@@ -49,7 +49,6 @@ function Members() {
     }
   }, [token])
 
-  // Fetch members when a chama is selected
   useEffect(() => {
     const fetchMembers = async () => {
       if (!selectedChama || !token) {
@@ -63,7 +62,7 @@ function Members() {
 
       try {
         const response = await fetch(
-          `http://127.0.0.1:8000/api/chamas/members/?chama=${selectedChama}`,
+          `${API_BASE_URL}/api/chamas/members/?chama=${selectedChama}`,
           {
             headers: {
               Authorization: `Token ${token}`
@@ -79,7 +78,6 @@ function Members() {
 
         const memberList = Array.isArray(data) ? data : data.results || []
 
-        // Keep only members belonging to the selected chama
         const chamaMembers = memberList.filter(
           member => String(member.chama) === selectedChama
         )
@@ -121,7 +119,6 @@ function Members() {
   return (
     <div style={{ backgroundColor: '#FFF5F8', minHeight: '100vh' }}>
 
-      {/* NAVBAR */}
       <nav
         className="navbar navbar-dark px-4 shadow-sm"
         style={{ backgroundColor: '#6D214F' }}
@@ -160,7 +157,6 @@ function Members() {
           </Link>
         </div>
 
-        {/* CHAMA SELECTION */}
         <div className="card border-0 shadow-sm p-4 mb-4">
           <label className="form-label fw-semibold">
             Select Chama
@@ -181,14 +177,12 @@ function Members() {
           </select>
         </div>
 
-        {/* ERROR MESSAGE */}
         {error && (
           <div className="alert alert-danger">
             {error}
           </div>
         )}
 
-        {/* MEMBER SUMMARY */}
         <div className="row g-4 mb-4">
 
           <div className="col-md-6">
@@ -217,7 +211,6 @@ function Members() {
 
         </div>
 
-        {/* MEMBERS TABLE */}
         <div className="card border-0 shadow-sm p-4">
 
           <h4 className="fw-bold mb-3" style={{ color: '#6D214F' }}>

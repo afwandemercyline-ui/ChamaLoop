@@ -1,6 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import API_BASE_URL from '../api'
 
 function Loans() {
   const token = localStorage.getItem('chamaToken')
@@ -20,7 +21,6 @@ function Loans() {
   const [error, setError] = useState('')
   const [successMessage, setSuccessMessage] = useState('')
 
-  // Fetch memberships and chamas
   useEffect(() => {
     const fetchData = async () => {
       if (!token) {
@@ -32,15 +32,15 @@ function Loans() {
       try {
         const [membershipResponse, chamaResponse, loanResponse] =
           await Promise.all([
-            fetch('http://127.0.0.1:8000/api/chamas/members/', {
+            fetch(`${API_BASE_URL}/api/chamas/members/`, {
               headers: { Authorization: `Token ${token}` }
             }),
 
-            fetch('http://127.0.0.1:8000/api/chamas/', {
+            fetch(`${API_BASE_URL}/api/chamas/`, {
               headers: { Authorization: `Token ${token}` }
             }),
 
-            fetch('http://127.0.0.1:8000/api/loans/', {
+            fetch(`${API_BASE_URL}/api/loans/`, {
               headers: { Authorization: `Token ${token}` }
             })
           ])
@@ -75,7 +75,6 @@ function Loans() {
           ? loanData
           : loanData.results || []
 
-        // Keep only the logged-in user's active memberships
         const myMemberships = membershipList.filter(
           member => member.username === username && member.is_active
         )
@@ -98,7 +97,6 @@ function Loans() {
     fetchData()
   }, [token, username])
 
-  // Submit a loan application
   const handleSubmit = async (e) => {
     e.preventDefault()
 
@@ -120,7 +118,7 @@ function Loans() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api/loans/',
+        `${API_BASE_URL}/api/loans/`,
         {
           method: 'POST',
           headers: {
@@ -165,7 +163,6 @@ function Loans() {
     }
   }
 
-  // Loan summaries
   const pendingLoans = loans.filter(
     loan => loan.status === 'PENDING'
   ).length
@@ -207,7 +204,6 @@ function Loans() {
   return (
     <div style={{ backgroundColor: '#FFF5F8', minHeight: '100vh' }}>
 
-      {/* NAVBAR */}
       <nav
         className="navbar navbar-dark px-4 shadow-sm"
         style={{ backgroundColor: '#6D214F' }}
@@ -252,7 +248,6 @@ function Loans() {
           </div>
         )}
 
-        {/* LOAN SUMMARY */}
         <div className="row g-4 mb-4">
 
           <div className="col-md-4">
@@ -282,7 +277,6 @@ function Loans() {
 
         </div>
 
-        {/* LOAN REQUEST FORM */}
         <div className="card border-0 shadow-sm p-4 mb-4">
 
           <h4 className="fw-bold mb-3" style={{ color: '#6D214F' }}>
@@ -374,7 +368,6 @@ function Loans() {
           </form>
         </div>
 
-        {/* LOAN HISTORY */}
         <div className="card border-0 shadow-sm p-4">
 
           <h4 className="fw-bold mb-3" style={{ color: '#6D214F' }}>
@@ -406,30 +399,21 @@ function Loans() {
                   loans.map(loan => (
                     <tr key={loan.id}>
                       <td>
-                 KES {(
-                 Number(
-                    loan.total_repayment ??
-                   (
-                   Number(loan.principal_amount) +
-                   (
-                   Number(loan.principal_amount) *
-                   Number(loan.interest_rate) *
-                   Number(loan.repayment_period_months)
-                   ) / 1200
-                   )
-                   )
-                    ).toLocaleString('en-KE', {
-                     minimumFractionDigits: 2,
-                     maximumFractionDigits: 2
-                     })}
-                     </td>
+                        KES {Number(loan.principal_amount).toLocaleString('en-KE', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
+                        })}
+                      </td>
 
                       <td>{loan.interest_rate}%</td>
 
                       <td>{loan.repayment_period_months} Months</td>
 
                       <td>
-                        KES {Number(loan.total_repayment).toLocaleString('en-KE')}
+                        KES {Number(loan.total_repayment ?? 0).toLocaleString('en-KE', {
+                          minimumFractionDigits: 2,
+                          maximumFractionDigits: 2
+                        })}
                       </td>
 
                       <td>

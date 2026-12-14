@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function AddMember() {
   const navigate = useNavigate()
@@ -19,7 +20,7 @@ function AddMember() {
   useEffect(() => {
     const fetchChamas = async () => {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/chamas/', {
+        const response = await fetch(`${API_BASE_URL}/api/chamas/`, {
           headers: {
             'Authorization': `Token ${token}`
           }
@@ -57,7 +58,7 @@ function AddMember() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api/chamas/add-member/',
+        `${API_BASE_URL}/api/chamas/add-member/`,
         {
           method: 'POST',
           headers: {

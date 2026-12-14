@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function CreateChama() {
   const navigate = useNavigate()
@@ -32,7 +33,7 @@ function CreateChama() {
 
     try {
       const response = await fetch(
-        'http://127.0.0.1:8000/api/chamas/',
+        `${API_BASE_URL}/api/chamas/`,
         {
           method: 'POST',
           headers: {

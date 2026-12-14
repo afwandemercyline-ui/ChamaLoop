@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function AdminDashboard() {
 
@@ -38,13 +39,13 @@ function AdminDashboard() {
 
         const [usersResponse, chamasResponse, membersResponse] =
           await Promise.all([
-            fetch('http://127.0.0.1:8000/api/accounts/users/', {
+            fetch(`${API_BASE_URL}/api/accounts/users/`, {
               headers
             }),
-            fetch('http://127.0.0.1:8000/api/chamas/', {
+            fetch(`${API_BASE_URL}/api/chamas/`, {
               headers
             }),
-            fetch('http://127.0.0.1:8000/api/chamas/members/', {
+            fetch(`${API_BASE_URL}/api/chamas/members/`, {
               headers
             })
           ])
@@ -114,7 +115,7 @@ function AdminDashboard() {
       setSuccess('')
 
       const response = await fetch(
-        `http://127.0.0.1:8000/api/accounts/users/${userId}/status/`,
+        `${API_BASE_URL}/api/accounts/users/${userId}/status/`,
         {
           method: 'PATCH',
           headers: {
@@ -166,7 +167,7 @@ function AdminDashboard() {
       setSuccess('')
 
       const response = await fetch(
-        `http://127.0.0.1:8000/api/chamas/${chamaId}/delete/`,
+        `${API_BASE_URL}/api/chamas/${chamaId}/delete/`,
         {
           method: 'DELETE',
           headers: {

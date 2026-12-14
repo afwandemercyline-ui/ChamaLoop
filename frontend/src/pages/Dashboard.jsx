@@ -1,6 +1,7 @@
 
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import API_BASE_URL from '../api'
 
 function Dashboard() {
   const navigate = useNavigate()
@@ -11,7 +12,6 @@ function Dashboard() {
   const [contributions, setContributions] = useState([])
   const [totalContributions, setTotalContributions] = useState(0)
 
-  // Chama data from Django
   const [chamas, setChamas] = useState([])
   const [chamasLoading, setChamasLoading] = useState(true)
   const [chamasError, setChamasError] = useState('')
@@ -26,7 +26,6 @@ function Dashboard() {
   }
 
   useEffect(() => {
-    // Load existing contribution records
     const savedContributions = JSON.parse(
       localStorage.getItem('chamaContributions') || '[]'
     )
@@ -39,7 +38,6 @@ function Dashboard() {
     setContributions(savedContributions)
     setTotalContributions(total)
 
-    // Fetch the user's chamas from Django
     const fetchChamas = async () => {
       if (!token) {
         setChamasError('Please log in again to view your chamas.')
@@ -48,7 +46,7 @@ function Dashboard() {
       }
 
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/chamas/', {
+        const response = await fetch(`${API_BASE_URL}/api/chamas/`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
@@ -110,7 +108,6 @@ function Dashboard() {
   return (
     <div style={{ backgroundColor: '#FFF5F8', minHeight: '100vh' }}>
 
-      {/* NAVBAR */}
       <nav
         className="navbar navbar-expand-lg navbar-dark px-4 py-3 shadow-sm"
         style={{ backgroundColor: '#6D214F' }}
@@ -136,7 +133,6 @@ function Dashboard() {
       <div className="container-fluid py-4">
         <div className="row g-4">
 
-          {/* SIDEBAR */}
           <div className="col-md-3 col-lg-2">
             <div className="card shadow-sm p-3" style={cardStyle}>
               <h5
@@ -155,7 +151,6 @@ function Dashboard() {
                   Dashboard
                 </Link>
 
-                {/* ADMIN DASHBOARD LINK - Only visible to admins */}
                 {(
                   localStorage.getItem('chamaIsStaff') === 'true' ||
                   localStorage.getItem('chamaIsSuperuser') === 'true'
@@ -178,18 +173,17 @@ function Dashboard() {
                 </Link>
 
                 <Link to="/mary-go-round" style={menuLinkStyle}>
-                 Mary Go Round
-                 </Link>
+                  Mary Go Round
+                </Link>
 
-                 <Link to="/table-banking" style={menuLinkStyle}>
-                 Table Banking
-                 </Link>
-      
+                <Link to="/table-banking" style={menuLinkStyle}>
+                  Table Banking
+                </Link>
+
                 <Link to="/add-contribution" style={menuLinkStyle}>
                   Add Contribution
                 </Link>
 
-                {/* NEW: ADD MEMBER LINK */}
                 <Link to="/add-member" style={menuLinkStyle}>
                   Add Member
                 </Link>
@@ -201,15 +195,10 @@ function Dashboard() {
             </div>
           </div>
 
-          {/* MAIN CONTENT */}
           <div className="col-md-9 col-lg-10">
 
-            {/* WELCOME SECTION */}
             <section className="mb-4">
-              <h2
-                className="fw-bold"
-                style={{ color: '#6D214F' }}
-              >
+              <h2 className="fw-bold" style={{ color: '#6D214F' }}>
                 Dashboard Overview
               </h2>
 
@@ -219,7 +208,6 @@ function Dashboard() {
               </p>
             </section>
 
-            {/* SUMMARY CARDS */}
             <section className="mb-4">
               <div className="row g-3">
 
@@ -228,11 +216,9 @@ function Dashboard() {
                     <p className="mb-2" style={{ color: '#79566A' }}>
                       Total Savings
                     </p>
-
                     <h3 className="fw-bold" style={{ color: '#6D214F' }}>
                       KSh {formatCurrency(totalContributions)}
                     </h3>
-
                     <small style={{ color: '#A65D83' }}>
                       Your recorded contributions
                     </small>
@@ -244,11 +230,9 @@ function Dashboard() {
                     <p className="mb-2" style={{ color: '#79566A' }}>
                       Total Contributions
                     </p>
-
                     <h3 className="fw-bold" style={{ color: '#6D214F' }}>
                       {contributions.length}
                     </h3>
-
                     <small style={{ color: '#A65D83' }}>
                       Recorded transactions
                     </small>
@@ -260,11 +244,9 @@ function Dashboard() {
                     <p className="mb-2" style={{ color: '#79566A' }}>
                       My Chamas
                     </p>
-
                     <h3 className="fw-bold" style={{ color: '#6D214F' }}>
                       {chamasLoading ? '...' : chamas.length}
                     </h3>
-
                     <small style={{ color: '#A65D83' }}>
                       Groups you belong to
                     </small>
@@ -276,11 +258,9 @@ function Dashboard() {
                     <p className="mb-2" style={{ color: '#79566A' }}>
                       Outstanding Loans
                     </p>
-
                     <h3 className="fw-bold" style={{ color: '#6D214F' }}>
                       --
                     </h3>
-
                     <small style={{ color: '#A65D83' }}>
                       Loan records not connected yet
                     </small>
@@ -290,18 +270,13 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* MY CHAMAS */}
             <section className="mb-4">
               <div className="card shadow-sm p-4" style={cardStyle}>
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                   <div>
-                    <h5
-                      className="fw-bold mb-1"
-                      style={{ color: '#6D214F' }}
-                    >
+                    <h5 className="fw-bold mb-1" style={{ color: '#6D214F' }}>
                       My Chamas
                     </h5>
-
                     <p className="mb-0" style={{ color: '#79566A' }}>
                       Manage the savings groups you belong to.
                     </p>
@@ -350,17 +325,11 @@ function Dashboard() {
                             backgroundColor: '#FFF5F8'
                           }}
                         >
-                          <h5
-                            className="fw-bold"
-                            style={{ color: '#6D214F' }}
-                          >
+                          <h5 className="fw-bold" style={{ color: '#6D214F' }}>
                             {chama.name}
                           </h5>
 
-                          <p
-                            className="mb-2"
-                            style={{ color: '#79566A' }}
-                          >
+                          <p className="mb-2" style={{ color: '#79566A' }}>
                             {chama.description || 'No description provided.'}
                           </p>
 
@@ -383,13 +352,7 @@ function Dashboard() {
 
                           <p className="mb-0">
                             <strong>Status:</strong>{' '}
-                            <span
-                              className={
-                                chama.is_active
-                                  ? 'text-success'
-                                  : 'text-secondary'
-                              }
-                            >
+                            <span className={chama.is_active ? 'text-success' : 'text-secondary'}>
                               {chama.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </p>
@@ -401,13 +364,9 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* QUICK ACTIONS */}
             <section className="mb-4">
               <div className="card shadow-sm p-4" style={cardStyle}>
-                <h5
-                  className="fw-bold mb-3"
-                  style={{ color: '#6D214F' }}
-                >
+                <h5 className="fw-bold mb-3" style={{ color: '#6D214F' }}>
                   Quick Actions
                 </h5>
 
@@ -422,22 +381,15 @@ function Dashboard() {
 
                   <button
                     className="btn px-4"
-                    style={{
-                      backgroundColor: '#F8C8DC',
-                      color: '#6D214F'
-                    }}
+                    style={{ backgroundColor: '#F8C8DC', color: '#6D214F' }}
                     onClick={() => navigate('/add-contribution')}
                   >
                     Add Contribution
                   </button>
 
-                  {/* NEW: ADD MEMBER QUICK ACTION */}
                   <button
                     className="btn px-4"
-                    style={{
-                      backgroundColor: '#E8A0BF',
-                      color: '#6D214F'
-                    }}
+                    style={{ backgroundColor: '#E8A0BF', color: '#6D214F' }}
                     onClick={() => navigate('/add-member')}
                   >
                     Add Member
@@ -445,10 +397,7 @@ function Dashboard() {
 
                   <button
                     className="btn px-4"
-                    style={{
-                      backgroundColor: '#E8A0BF',
-                      color: '#6D214F'
-                    }}
+                    style={{ backgroundColor: '#E8A0BF', color: '#6D214F' }}
                     onClick={() => navigate('/loans')}
                   >
                     Request Loan
@@ -464,14 +413,10 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* RECENT CONTRIBUTIONS */}
             <section className="mb-4">
               <div className="card shadow-sm p-4" style={cardStyle}>
                 <div className="d-flex justify-content-between align-items-center mb-3">
-                  <h5
-                    className="fw-bold mb-0"
-                    style={{ color: '#6D214F' }}
-                  >
+                  <h5 className="fw-bold mb-0" style={{ color: '#6D214F' }}>
                     Recent Contributions
                   </h5>
 
@@ -517,7 +462,6 @@ function Dashboard() {
               </div>
             </section>
 
-            {/* FINANCIAL INFORMATION */}
             <section className="mb-4">
               <div className="row g-3">
 

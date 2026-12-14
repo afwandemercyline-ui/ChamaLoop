@@ -1,6 +1,7 @@
 
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function Login() {
   const navigate = useNavigate()
@@ -24,7 +25,7 @@ function Login() {
       setLoading(true)
 
       const response = await fetch(
-        'http://127.0.0.1:8000/api/accounts/login/',
+        `${API_BASE_URL}/api/accounts/login/`,
         {
           method: 'POST',
           headers: {
@@ -44,13 +45,11 @@ function Login() {
         return
       }
 
-      // Save authentication details
       localStorage.setItem('chamaToken', data.token)
       localStorage.setItem('chamaUsername', data.username)
       localStorage.setItem('chamaIsStaff', String(data.is_staff))
       localStorage.setItem('chamaIsSuperuser', String(data.is_superuser))
 
-      // Redirect based on account permissions
       if (data.is_staff || data.is_superuser) {
         navigate('/admin')
       } else {

@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import API_BASE_URL from '../api'
 
 function AddContribution() {
   const [memberships, setMemberships] = useState([])
@@ -17,14 +18,13 @@ function AddContribution() {
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('success')
 
-  // Load the logged-in user's chama memberships
   useEffect(() => {
     const fetchMemberships = async () => {
       const token = localStorage.getItem('chamaToken')
 
       try {
         const response = await fetch(
-          'http://127.0.0.1:8000/api/chamas/members/',
+          `${API_BASE_URL}/api/chamas/members/`,
           {
             headers: {
               Authorization: `Token ${token}`
@@ -79,7 +79,7 @@ function AddContribution() {
       }
 
       const response = await fetch(
-        'http://127.0.0.1:8000/api/contributions/mpesa/stk-push/',
+        `${API_BASE_URL}/api/contributions/mpesa/stk-push/`,
         {
           method: 'POST',
           headers: {
