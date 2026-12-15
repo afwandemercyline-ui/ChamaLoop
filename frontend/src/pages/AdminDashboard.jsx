@@ -11,13 +11,13 @@ function AdminDashboard() {
   const [processingId, setProcessingId] = useState(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const headers = {
     'Content-Type': 'application/json',
     Authorization: `Token ${token}`,
   }
 
-  // Fetch loan applications from Django
   const fetchLoans = async () => {
     try {
       setLoading(true)
@@ -33,8 +33,6 @@ function AdminDashboard() {
       }
 
       const data = await response.json()
-
-      // Supports both normal arrays and paginated Django responses
       setLoans(Array.isArray(data) ? data : data.results || [])
     } catch (err) {
       setError(err.message || 'Something went wrong while loading loans.')
@@ -47,7 +45,6 @@ function AdminDashboard() {
     fetchLoans()
   }, [])
 
-  // Approve or reject a loan application
   const reviewLoan = async (loanId, decision) => {
     const action = decision === 'APPROVED' ? 'approve' : 'reject'
 
@@ -88,7 +85,6 @@ function AdminDashboard() {
     }
   }
 
-  // Disburse an approved loan
   const disburseLoan = async (loanId) => {
     const confirmed = window.confirm(
       'Are you sure you want to disburse this loan?'
@@ -135,7 +131,6 @@ function AdminDashboard() {
 
   const formatDate = (date) => {
     if (!date) return '—'
-
     return new Date(date).toLocaleDateString('en-KE')
   }
 
@@ -162,26 +157,11 @@ function AdminDashboard() {
 
   const getStatusStyle = (status) => {
     const styles = {
-      PENDING: {
-        backgroundColor: '#FFF3CD',
-        color: '#856404',
-      },
-      APPROVED: {
-        backgroundColor: '#D1E7DD',
-        color: '#0F5132',
-      },
-      REJECTED: {
-        backgroundColor: '#F8D7DA',
-        color: '#842029',
-      },
-      DISBURSED: {
-        backgroundColor: '#CFE2FF',
-        color: '#084298',
-      },
-      COMPLETED: {
-        backgroundColor: '#E2E3E5',
-        color: '#41464B',
-      },
+      PENDING: { backgroundColor: '#FFF3CD', color: '#856404' },
+      APPROVED: { backgroundColor: '#D1E7DD', color: '#0F5132' },
+      REJECTED: { backgroundColor: '#F8D7DA', color: '#842029' },
+      DISBURSED: { backgroundColor: '#CFE2FF', color: '#084298' },
+      COMPLETED: { backgroundColor: '#E2E3E5', color: '#41464B' },
     }
 
     return styles[status?.toUpperCase()] || {
@@ -189,6 +169,14 @@ function AdminDashboard() {
       color: '#41464B',
     }
   }
+
+  const menuLinks = [
+    { label: 'Admin Dashboard', path: '/admin' },
+    { label: 'Loan Applications', path: '/admin/loans' },
+    { label: 'Members', path: '/members' },
+    { label: 'Reports', path: '/reports' },
+    { label: 'Member Dashboard', path: '/dashboard' },
+  ]
 
   return (
     <div
@@ -206,49 +194,45 @@ function AdminDashboard() {
           </p>
         </div>
 
-        <Link to="/dashboard" className="btn btn-outline-secondary">
-          Member Dashboard
-        </Link>
-      </div>
+        {/* Main Menu Dropdown */}
+        <div className="dropdown">
+          <button
+            className="btn dropdown-toggle px-4 py-2"
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            style={{
+              backgroundColor: '#6D214F',
+              color: '#FFFFFF',
+              borderRadius: '10px',
+              fontWeight: '600',
+            }}
+          >
+            Main Menu
+          </button>
 
-      {/* Navigation cards */}
-      <div className="row g-3 mb-4">
-        <div className="col-md-4">
-          <Link to="/admin/loans" className="text-decoration-none">
-            <div className="card border-0 shadow-sm p-3 h-100">
-              <h5 style={{ color: '#6D214F' }}>
-                Loan Applications
-              </h5>
-              <p className="text-muted mb-2">
-                View and review member loan applications.
-              </p>
-              <strong style={{ color: '#6D214F' }}>
-                Open loan management →
-              </strong>
+          {menuOpen && (
+            <div
+              className="dropdown-menu show shadow border-0 mt-2"
+              style={{
+                minWidth: '210px',
+                borderRadius: '10px',
+                backgroundColor: '#FFFFFF',
+              }}
+            >
+              {menuLinks.map((link, index) => (
+                <Link
+                  key={index}
+                  to={link.path}
+                  className="dropdown-item py-2"
+                  onClick={() => setMenuOpen(false)}
+                  style={{ color: '#6D214F' }}
+                >
+                  {link.label}
+                </Link>
+              ))}
             </div>
-          </Link>
-        </div>
-
-        <div className="col-md-4">
-          <Link to="/members" className="text-decoration-none">
-            <div className="card border-0 shadow-sm p-3 h-100">
-              <h5 style={{ color: '#6D214F' }}>Members</h5>
-              <p className="text-muted mb-0">
-                View and manage chama members.
-              </p>
-            </div>
-          </Link>
-        </div>
-
-        <div className="col-md-4">
-          <Link to="/reports" className="text-decoration-none">
-            <div className="card border-0 shadow-sm p-3 h-100">
-              <h5 style={{ color: '#6D214F' }}>Reports</h5>
-              <p className="text-muted mb-0">
-                View platform reports and financial summaries.
-              </p>
-            </div>
-          </Link>
+          )}
         </div>
       </div>
 
@@ -264,32 +248,26 @@ function AdminDashboard() {
         <div className="col-md-3">
           <div className="card border-0 shadow-sm p-3 h-100">
             <p className="text-muted mb-1">Pending Applications</p>
-            <h3 style={{ color: '#D39E00' }}>
-              {pendingLoans.length}
-            </h3>
+            <h3 style={{ color: '#D39E00' }}>{pendingLoans.length}</h3>
           </div>
         </div>
 
         <div className="col-md-3">
           <div className="card border-0 shadow-sm p-3 h-100">
             <p className="text-muted mb-1">Approved Loans</p>
-            <h3 style={{ color: '#198754' }}>
-              {approvedLoans.length}
-            </h3>
+            <h3 style={{ color: '#198754' }}>{approvedLoans.length}</h3>
           </div>
         </div>
 
         <div className="col-md-3">
           <div className="card border-0 shadow-sm p-3 h-100">
             <p className="text-muted mb-1">Disbursed Loans</p>
-            <h3 style={{ color: '#0D6EFD' }}>
-              {disbursedLoans.length}
-            </h3>
+            <h3 style={{ color: '#0D6EFD' }}>{disbursedLoans.length}</h3>
           </div>
         </div>
       </div>
 
-      {/* Loan amount summary */}
+      {/* Loan Amount Summary */}
       <div className="card border-0 shadow-sm p-3 mb-4">
         <p className="text-muted mb-1">Total Loan Amount Requested</p>
         <h3 style={{ color: '#6D214F' }}>
@@ -323,7 +301,7 @@ function AdminDashboard() {
         </div>
       )}
 
-      {/* Loan management */}
+      {/* Loan Management */}
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div>
@@ -434,7 +412,13 @@ function AdminDashboard() {
                           {status === 'PENDING' && (
                             <div className="d-flex flex-column gap-2">
                               <button
-                                className="btn btn-success btn-sm"
+                                className="btn btn-sm"
+                                style={{
+                                  backgroundColor: '#39E75F',
+                                  color: '#123B1B',
+                                  border: 'none',
+                                  fontWeight: '600',
+                                }}
                                 disabled={isProcessing}
                                 onClick={() =>
                                   reviewLoan(loan.id, 'APPROVED')
@@ -444,13 +428,19 @@ function AdminDashboard() {
                               </button>
 
                               <button
-                                className="btn btn-danger btn-sm"
+                                className="btn btn-sm"
+                                style={{
+                                  backgroundColor: '#FF69B4',
+                                  color: '#5C1235',
+                                  border: 'none',
+                                  fontWeight: '600',
+                                }}
                                 disabled={isProcessing}
                                 onClick={() =>
                                   reviewLoan(loan.id, 'REJECTED')
                                 }
                               >
-                                Reject
+                                {isProcessing ? 'Processing...' : 'Reject'}
                               </button>
                             </div>
                           )}
